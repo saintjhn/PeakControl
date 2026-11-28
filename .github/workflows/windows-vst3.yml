@@ -1,0 +1,54 @@
+name: PeakControl v0.2.1 Windows VST3
+on:
+  push:
+    branches:
+      - build/windows-v0.2.1
+
+permissions:
+  contents: write
+
+jobs:
+  windows-vst3:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build the published source revision
+        shell: pwsh
+        run: |
+          git diff --exit-code v0.2.1 -- Source PeakControl_VST3.jucer
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./Build-Windows.ps1
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: PeakControl-v0.2.1-windows-x64
+          path: PeakControl-v0.2.1-windows-x64.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Attach to the v0.2.1 pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $archive = "PeakControl-v0.2.1-windows-x64.zip"
+          $assetNames = gh release view v0.2.1 --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name'
+          if ($LASTEXITCODE -eq 0) {
+            if ($assetNames -notcontains $archive) {
+              gh release upload v0.2.1 $archive --repo $env:GITHUB_REPOSITORY
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          } else {
+            @'
+          Editor propio con THRES, POST, MODE, OVERSAMPLING y curva de recorte en dB. El DSP conserva el comportamiento de v0.2.0.
+
+          El ZIP contiene el VST3 Release para Windows x64. La validación en FL Studio está pendiente.
+          '@ | Set-Content -Encoding utf8 release-notes.md
+            gh release create v0.2.1 $archive --repo $env:GITHUB_REPOSITORY --verify-tag --prerelease --title "PeakControl v0.2.1" --notes-file release-notes.md
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
