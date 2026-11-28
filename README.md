@@ -3,7 +3,7 @@
 Clipper + limiter con oversampling y lookahead, en formato **VST3** para Windows (x64).
 Hecho con JUCE y C++.
 
-**Estado:** prototipo v0.2 para pruebas tecnicas. Todavia no tiene interfaz propia: usa la interfaz generica de JUCE.
+**Estado:** prototipo v0.2 para pruebas tecnicas. La compilacion de desarrollo incluye una interfaz con THRES (Input Gain), POST (Output Gain), MODE, OVERSAMPLING y una curva de recorte en dB. La interfaz esta pendiente de validacion en FL Studio.
 
 ## Cadena de senal
 

@@ -500,7 +500,7 @@ bool PeakControl_VST3AudioProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* PeakControl_VST3AudioProcessor::createEditor()
 {
-    return new juce::GenericAudioProcessorEditor (*this);
+    return new PeakControl_VST3AudioProcessorEditor (*this);
 }
 
 //==============================================================================
